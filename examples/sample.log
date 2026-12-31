@@ -1,0 +1,81 @@
+2026-12-31 10:00:02 INFO user 1042 logged in from 10.0.0.5
+2026-12-31 10:00:03 INFO GET /api/orders/8821 returned 200 in 34ms
+2026-12-31 10:00:05 INFO user 2087 logged in from 192.168.1.44
+2026-12-31 10:00:07 WARN slow query on orders took 1820ms
+2026-12-31 10:00:11 INFO GET /api/orders/8822 returned 200 in 41ms
+2026-12-31 10:00:14 INFO user 1042 logged out
+2026-12-31 10:00:19 INFO GET /api/orders/8823 returned 200 in 29ms
+2026-12-31 10:00:26 ERROR payment failed for order 5512: gateway timeout
+2026-12-31 10:00:31 INFO user 3310 logged in from 10.0.0.9
+2026-12-31 10:00:38 INFO GET /api/orders/8824 returned 200 in 37ms
+2026-12-31 10:00:44 WARN slow query on orders took 2410ms
+2026-12-31 10:00:52 INFO GET /api/cart/4410 returned 200 in 18ms
+2026-12-31 10:01:01 INFO health check ok
+2026-12-31 10:01:04 INFO GET /api/orders/8825 returned 200 in 33ms
+2026-12-31 10:01:09 INFO user 4120 logged in from 10.0.0.12
+2026-12-31 10:01:15 INFO GET /api/cart/4411 returned 200 in 22ms
+2026-12-31 10:01:22 WARN slow query on orders took 1980ms
+2026-12-31 10:01:28 ERROR payment failed for order 5513: card declined
+2026-12-31 10:01:35 INFO GET /api/orders/8826 returned 200 in 40ms
+2026-12-31 10:01:47 INFO user 4120 logged out
+2026-12-31 10:02:03 INFO GET /api/orders/8827 returned 200 in 36ms
+2026-12-31 10:02:06 INFO user 5521 logged in from 172.16.0.8
+2026-12-31 10:02:12 INFO GET /api/cart/4412 returned 200 in 19ms
+2026-12-31 10:02:18 INFO health check ok
+2026-12-31 10:02:25 INFO GET /api/orders/8828 returned 200 in 44ms
+2026-12-31 10:02:31 WARN slow query on orders took 2210ms
+2026-12-31 10:02:37 INFO user 5521 logged out
+2026-12-31 10:02:49 INFO GET /api/orders/8829 returned 200 in 27ms
+2026-12-31 10:03:02 INFO GET /api/orders/8830 returned 200 in 31ms
+2026-12-31 10:03:05 INFO user 6033 logged in from 10.0.0.21
+2026-12-31 10:03:11 ERROR payment failed for order 5514: gateway timeout
+2026-12-31 10:03:17 INFO GET /api/cart/4413 returned 200 in 21ms
+2026-12-31 10:03:23 INFO health check ok
+2026-12-31 10:03:29 WARN slow query on orders took 2630ms
+2026-12-31 10:03:36 INFO GET /api/orders/8831 returned 200 in 38ms
+2026-12-31 10:03:45 ERROR db connection lost, retrying in 2s
+2026-12-31 10:03:48 INFO retry succeeded after 1 attempts
+2026-12-31 10:04:01 ERROR db connection lost, retrying in 2s
+2026-12-31 10:04:01 ERROR payment failed for order 5515: gateway timeout
+2026-12-31 10:04:02 ERROR payment failed for order 5516: gateway timeout
+2026-12-31 10:04:02 ERROR db connection lost, retrying in 2s
+2026-12-31 10:04:03 WARN slow query on orders took 5120ms
+2026-12-31 10:04:03 ERROR payment failed for order 5517: card declined
+2026-12-31 10:04:04 ERROR db connection lost, retrying in 2s
+2026-12-31 10:04:04 INFO retry succeeded after 2 attempts
+2026-12-31 10:04:05 ERROR payment failed for order 5518: gateway timeout
+2026-12-31 10:04:05 ERROR db connection lost, retrying in 2s
+2026-12-31 10:04:06 ERROR payment failed for order 5519: gateway timeout
+2026-12-31 10:04:06 WARN slow query on orders took 4890ms
+2026-12-31 10:04:07 ERROR db connection lost, retrying in 2s
+2026-12-31 10:04:07 INFO retry succeeded after 3 attempts
+2026-12-31 10:04:08 ERROR payment failed for order 5520: card declined
+2026-12-31 10:04:08 ERROR db connection lost, retrying in 2s
+2026-12-31 10:04:09 ERROR payment failed for order 5521: gateway timeout
+2026-12-31 10:04:09 WARN slow query on orders took 4310ms
+2026-12-31 10:04:10 INFO GET /api/orders/8832 returned 200 in 48ms
+2026-12-31 10:04:10 INFO GET /api/cart/4414 returned 200 in 26ms
+2026-12-31 10:04:11 INFO health check ok
+2026-12-31 10:04:12 INFO user 7710 logged in from 10.0.0.33
+2026-12-31 10:04:13 INFO GET /api/orders/8833 returned 200 in 52ms
+2026-12-31 10:04:14 INFO GET /api/orders/8834 returned 200 in 39ms
+2026-12-31 10:04:15 INFO user 7710 logged out
+2026-12-31 10:04:16 INFO GET /api/cart/4415 returned 200 in 20ms
+2026-12-31 10:04:18 ERROR payment failed for order 5522: gateway timeout
+2026-12-31 10:04:19 INFO GET /api/orders/8835 returned 200 in 35ms
+2026-12-31 10:05:02 INFO GET /api/orders/8836 returned 200 in 30ms
+2026-12-31 10:05:06 INFO user 8244 logged in from 10.0.0.41
+2026-12-31 10:05:13 INFO GET /api/cart/4416 returned 200 in 17ms
+2026-12-31 10:05:21 INFO health check ok
+2026-12-31 10:05:28 WARN slow query on orders took 2050ms
+2026-12-31 10:05:34 INFO GET /api/orders/8837 returned 200 in 42ms
+2026-12-31 10:05:41 INFO user 8244 logged out
+2026-12-31 10:05:52 INFO GET /api/orders/8838 returned 200 in 28ms
+2026-12-31 10:06:03 INFO GET /api/orders/8839 returned 200 in 33ms
+2026-12-31 10:06:08 INFO user 9012 logged in from 10.0.0.55
+2026-12-31 10:06:14 INFO GET /api/cart/4417 returned 200 in 20ms
+2026-12-31 10:06:19 ERROR payment failed for order 5523: card declined
+2026-12-31 10:06:25 INFO health check ok
+2026-12-31 10:06:31 WARN slow query on orders took 2320ms
+2026-12-31 10:06:38 INFO GET /api/orders/8840 returned 200 in 39ms
+2026-12-31 10:06:47 INFO user 9012 logged out
