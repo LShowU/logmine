@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .analyze import analyze_timeline
 from .drain import DrainMiner
-from .parser import LogRecord, parse_record
+from .parser import LogRecord, parse_record, parse_record_lines, starts_record
 from .report import ReportData
 
 
@@ -36,11 +36,17 @@ def build_report(
     min_count: int = 3,
     min_errors: int = 3,
     min_error_rate: float = 0.2,
+    multiline: bool = False,
+    default_year: int | None = None,
 ) -> ReportData:
     """Parse, mine and analyse ``lines`` in one pass.
 
     Blank lines are counted but skipped. Raises ``ValueError`` for invalid
     numeric parameters and propagates whatever :class:`DrainMiner` validates.
+
+    With ``multiline=True`` a line that does not start a record (no leading
+    timestamp or severity, e.g. a stack-trace frame) is appended to the
+    previous record instead of being mined as a record of its own.
     """
     if window_seconds <= 0:
         raise ValueError("window must be a positive number of seconds")
@@ -51,16 +57,40 @@ def build_report(
     records: list[LogRecord] = []
     total_lines = 0
     blank_lines = 0
+    pending: list[str] = []
+    pending_line_no = 0
+
+    def flush() -> None:
+        nonlocal pending, pending_line_no
+        if not pending:
+            return
+        record = parse_record_lines(pending, line_no=pending_line_no, json_field=json_field, default_year=default_year)
+        records.append(record)
+        if record.message:
+            miner.add(record.message, severity=record.severity, line_no=pending_line_no)
+        pending = []
+        pending_line_no = 0
+
     for raw in lines:
         total_lines += 1
         text = raw.rstrip("\r\n")
         if not text.strip():
             blank_lines += 1
             continue
-        record = parse_record(text, line_no=total_lines, json_field=json_field)
+        if multiline and pending and not starts_record(text, default_year):
+            pending.append(text)
+            continue
+        if multiline:
+            flush()
+            pending_line_no = total_lines
+            pending.append(text)
+            continue
+        record = parse_record(text, line_no=total_lines, json_field=json_field, default_year=default_year)
         records.append(record)
         if record.message:
             miner.add(record.message, severity=record.severity, line_no=total_lines)
+    if multiline:
+        flush()
 
     timeline = analyze_timeline(
         records,

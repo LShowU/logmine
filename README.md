@@ -36,7 +36,9 @@ anomalies (2)
 ## Features
 
 - **Template mining** - Drain prefix tree with configurable depth, similarity threshold and max children. Variable tokens (numbers, UUIDs, IPs, hex literals) are masked to `<*>` before clustering.
-- **Flexible parsing** - plain-text lines with ISO-8601 or `YYYY/MM/DD HH:MM:SS` timestamps and uppercase severity tokens, or JSON lines (`message`/`msg`/`text`/`line`/`event`, `level`/`severity`/`levelname`, `timestamp`/`time`/`ts`/`@timestamp`; epoch seconds, milliseconds and microseconds supported).
+- **Flexible parsing** - plain-text lines with ISO-8601, `YYYY/MM/DD HH:MM:SS`, `MM/DD/YYYY HH:MM:SS`, syslog (`Mon DD HH:MM:SS`) or epoch (s/ms/us) timestamps and uppercase severity tokens, or JSON lines (`message`/`msg`/`text`/`line`/`event`, `level`/`severity`/`levelname`, `timestamp`/`time`/`ts`/`@timestamp`).
+- **Multiline records** - `--multiline` folds lines that do not start a record (stack-trace frames, wrapped messages) into the preceding record so a traceback is mined as one template.
+- **Baseline compare** - `--save-baseline FILE` stores a run as JSON; `--compare-baseline FILE` reports new / gone / changed templates and new / gone anomaly windows.
 - **Timeline** - records are bucketed into fixed windows (default 60 s); empty windows are not listed.
 - **Anomaly detection** - volume spikes (count >= factor x median of the other windows, with a minimum count) and error spikes (many errors and a high error share, >= 2x the median error count in other windows).
 - **Reports** - plain text, Markdown, or JSON; write to a file for CI artefacts.
@@ -60,6 +62,7 @@ logmine examples/sample.log
 logmine FILE [FILE ...] [--format {text,markdown,json}] [--top N]
         [--window SECONDS] [--depth N] [--threshold F] [--max-children N]
         [--json-field NAME] [--spike-factor F] [--min-count N] [-o FILE]
+        [--multiline] [--save-baseline FILE] [--compare-baseline FILE]
 ```
 
 | Option | Default | Meaning |
@@ -75,6 +78,9 @@ logmine FILE [FILE ...] [--format {text,markdown,json}] [--top N]
 | `--spike-factor F` | `3.0` | A window is a volume spike when its line count is at least this many times the median of the other windows. |
 | `--min-count N` | `3` | Minimum lines in a window for a volume spike. |
 | `-o, --output FILE` | - | Write the report to `FILE`; prints a one-line summary to stderr. |
+| `--multiline` | off | Fold lines that do not start a record (no leading timestamp/severity) into the previous record; a traceback counts as one template. |
+| `--save-baseline FILE` | - | Save this run as a JSON baseline. |
+| `--compare-baseline FILE` | - | Compare this run with a saved baseline and append a diff section (or a `comparison` key in JSON). |
 
 ### Exit codes
 
@@ -105,9 +111,10 @@ Lower-level pieces are exported too: `parse_record`, `parse_timestamp`, `DrainMi
 
 ## Limitations
 
-- Timestamps without dates, or formats other than ISO-8601 / `YYYY/MM/DD HH:MM:SS` (or epoch numbers in JSON lines), are not recognised; such lines still count toward templates and severities but not toward the timeline.
+- Timestamps without dates, or formats other than ISO-8601 / `YYYY/MM/DD HH:MM:SS` / `MM/DD/YYYY HH:MM:SS` / syslog / epoch (s/ms/us), are not recognised; such lines still count toward templates and severities but not toward the timeline. Syslog timestamps have no year: pass `default_year=` to `parse_record` / `build_report` (otherwise the current year is used).
 - Severities are matched case-sensitively as uppercase tokens; lowercase `error` in free text is ignored.
 - The Drain implementation is intentionally small: fixed depth, greedy leaf matching, no token-position weighting.
+- Multiline grouping is a heuristic: a continuation line is anything that does not start with a recognised timestamp, severity token or JSON object. A plain-text log without any metadata therefore folds into one giant record — do not use `--multiline` there.
 - Spike detection needs at least 3 non-empty windows; with very few windows anomalies are rarely reported.
 
 ## Project layout
@@ -120,6 +127,7 @@ logmine/
     analyze.py    windowing, severity counts, spike detection
     pipeline.py   files -> parsed records -> report data
     report.py     text / markdown / json rendering
+    baseline.py   save / load / compare two runs
     cli.py        argument parsing and exit codes
   examples/sample.log
   tests/          unittest suite

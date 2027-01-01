@@ -3,11 +3,20 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 
 from . import __version__
+from .baseline import (
+    compare_reports,
+    comparison_to_dict,
+    load_baseline,
+    render_comparison_markdown,
+    render_comparison_text,
+    save_baseline,
+)
 from .pipeline import build_report, read_files
-from .report import render_markdown, render_text, to_json
+from .report import render_markdown, render_text, to_dict, to_json
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -32,6 +41,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--spike-factor", type=float, default=3.0, metavar="F", help="volume spike factor over the median window (default: 3.0)")
     parser.add_argument("--min-count", type=int, default=3, metavar="N", help="minimum lines in a window to report a volume spike (default: 3)")
     parser.add_argument("-o", "--output", metavar="FILE", help="write the report to FILE instead of stdout")
+    parser.add_argument(
+        "--multiline",
+        action="store_true",
+        help="treat lines without a leading timestamp/severity as continuation of the previous record (stack traces)",
+    )
+    parser.add_argument("--save-baseline", metavar="FILE", help="save this run as a JSON baseline to FILE")
+    parser.add_argument("--compare-baseline", metavar="FILE", help="compare this run against a saved baseline FILE")
     return parser
 
 
@@ -55,17 +71,41 @@ def main(argv: list[str] | None = None) -> int:
             top_n=args.top,
             spike_factor=args.spike_factor,
             min_count=args.min_count,
+            multiline=args.multiline,
         )
     except ValueError as exc:
         print(f"logmine: {exc}", file=sys.stderr)
         return 2
 
+    comparison = None
+    if args.compare_baseline:
+        try:
+            baseline = load_baseline(args.compare_baseline)
+        except (OSError, ValueError) as exc:
+            print(f"logmine: {exc}", file=sys.stderr)
+            return 2
+        comparison = compare_reports(report, baseline)
+
+    if args.save_baseline:
+        try:
+            save_baseline(report, args.save_baseline)
+        except OSError as exc:
+            print(f"logmine: cannot write baseline {args.save_baseline}: {exc}", file=sys.stderr)
+            return 2
+
     if args.format == "json":
-        text = to_json(report)
+        payload = to_dict(report)
+        if comparison is not None:
+            payload["comparison"] = comparison_to_dict(comparison)
+        text = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     elif args.format == "markdown":
         text = render_markdown(report)
+        if comparison is not None:
+            text += "\n" + render_comparison_markdown(comparison)
     else:
         text = render_text(report)
+        if comparison is not None:
+            text += "\n" + render_comparison_text(comparison)
 
     if args.output:
         with open(args.output, "w", encoding="utf-8", newline="\n") as handle:
